@@ -1,0 +1,55 @@
+name: Build and Deploy HTML Website to Azure
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout GitHub Repository
+        uses: actions/checkout@v4
+
+      - name: Validate HTML Website
+        run: |
+          echo "Validating website files"
+
+          test -f index.html
+
+          echo "index.html exists"
+
+      - name: Prepare Deployment Package
+        run: |
+          mkdir -p deployment
+
+          cp -R index.html deployment/
+
+          if [ -d css ]; then
+            cp -R css deployment/
+          fi
+
+          if [ -d js ]; then
+            cp -R js deployment/
+          fi
+
+          if [ -d images ]; then
+            cp -R images deployment/
+          fi
+
+          echo "Deployment package prepared"
+
+      - name: Deploy to Azure App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: mywebsite
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: ./deployment
